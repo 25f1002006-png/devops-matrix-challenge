@@ -1,0 +1,41 @@
+name: 'DevOps Challenge: Matrix Build'
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        python-version: ['3.9', '3.10', '3.11']
+
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # This step fulfills the requirement for the 'matrix-121e9cb' identifier
+      - name: matrix-121e9cb
+        run: |
+          echo "Starting build for Python ${{ matrix.python-version }}..."
+          python --version
+
+      - name: Generate build artifact
+        run: |
+          echo "This is the build output for matrix job with Python ${{ matrix.python-version }}." > build-output.txt
+          echo "Generated on: $(date)" >> build-output.txt
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          # This fulfills the 'build-121e9cb-<variant>' requirement
+          name: build-121e9cb-py${{ matrix.python-version }}
+          path: build-output.txt
